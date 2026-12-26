@@ -1,0 +1,144 @@
+{
+  "formatVersion": "1.1",
+  "component": {
+    "group": "de.mindoo",
+    "module": "mindoodb",
+    "version": "0.0.2",
+    "attributes": {
+      "org.gradle.status": "release"
+    }
+  },
+  "createdBy": {
+    "gradle": {
+      "version": "9.3.1"
+    }
+  },
+  "variants": [
+    {
+      "name": "releaseVariantReleaseApiPublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-api"
+      },
+      "dependencies": [
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.9.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "mindoodb-0.0.2.aar",
+          "url": "mindoodb-0.0.2.aar",
+          "size": 36370165,
+          "sha512": "9a3c665fab450bf5038a74bda140dc9ef380bbbfedd3e12720b60533cff9f5b74010598c05af69b5290f49af576b5ccedccc9fb4b6788566ee129973fc85adbe",
+          "sha256": "d16df02879098495a9b1ed46217a701c052019eb1c5f11b823f1f8468be1f899",
+          "sha1": "0be5346ddcdb53b11e7e015e5fc8598af6153e69",
+          "md5": "d5a9d956f2026a21a3eaa8f65ee49d0d"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseRuntimePublication",
+      "attributes": {
+        "org.gradle.category": "library",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.libraryelements": "aar",
+        "org.gradle.usage": "java-runtime"
+      },
+      "dependencies": [
+        {
+          "group": "net.java.dev.jna",
+          "module": "jna",
+          "version": {
+            "requires": "5.18.1"
+          },
+          "excludes": [
+            {
+              "group": "*",
+              "module": "*"
+            }
+          ],
+          "thirdPartyCompatibility": {
+            "artifactSelector": {
+              "name": "jna",
+              "type": "aar",
+              "extension": "aar"
+            }
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-coroutines-core",
+          "version": {
+            "requires": "1.10.2"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlinx",
+          "module": "kotlinx-serialization-json",
+          "version": {
+            "requires": "1.9.0"
+          }
+        },
+        {
+          "group": "org.jetbrains.kotlin",
+          "module": "kotlin-stdlib",
+          "version": {
+            "requires": "2.3.21"
+          }
+        }
+      ],
+      "files": [
+        {
+          "name": "mindoodb-0.0.2.aar",
+          "url": "mindoodb-0.0.2.aar",
+          "size": 36370165,
+          "sha512": "9a3c665fab450bf5038a74bda140dc9ef380bbbfedd3e12720b60533cff9f5b74010598c05af69b5290f49af576b5ccedccc9fb4b6788566ee129973fc85adbe",
+          "sha256": "d16df02879098495a9b1ed46217a701c052019eb1c5f11b823f1f8468be1f899",
+          "sha1": "0be5346ddcdb53b11e7e015e5fc8598af6153e69",
+          "md5": "d5a9d956f2026a21a3eaa8f65ee49d0d"
+        }
+      ]
+    },
+    {
+      "name": "releaseVariantReleaseSourcePublication",
+      "attributes": {
+        "org.gradle.category": "documentation",
+        "org.gradle.dependency.bundling": "external",
+        "org.gradle.docstype": "sources",
+        "org.gradle.usage": "java-runtime"
+      },
+      "files": [
+        {
+          "name": "mindoodb-0.0.2-sources.jar",
+          "url": "mindoodb-0.0.2-sources.jar",
+          "size": 48066,
+          "sha512": "9646a9c2602d1c411c6315f85d8452ec706d24446283bb616ebc4ee576d10225a17bcfbe0da61962b13cfdd40d87520235d8559e1e1ef5b8eeaa7fbf74950e39",
+          "sha256": "fcaa0a63284a97aab7cc2019646ddb518a160cf9c9d9d9ebc3a0ecbfece2e1c0",
+          "sha1": "e4ec7311c38d4a5af16b263013c789f700226be8",
+          "md5": "11d38f90f17716b7b27ee099a56a6f7f"
+        }
+      ]
+    }
+  ]
+}

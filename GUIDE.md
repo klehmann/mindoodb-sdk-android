@@ -42,7 +42,7 @@ have the same label. The *name* is the person with their organization, short as 
 because rules can apply to a whole organization, `*/o=Acme`. An app for families can put its own word there.
 
 > **Which password?** Make a random one at the first start and keep it in the keychain or keystore. Nobody has to type it. The example
-> app does it this way.
+> app does it this way. [What the password does](#the-password), and how to change it, is at the end.
 
 ## Now with a second person
 
@@ -134,8 +134,10 @@ With the reach `network` nothing leaves the network. The other device must have 
 | count, add up, find the smallest | `aggregate(query)` |
 
 And in the sections below: [find words](#words), [find what means the same](#near-in-meaning), [find places](#near-on-the-map),
-[categories with totals](#categories-and-totals), [join documents](#documents-that-belong-together),
-[the history of a document](#history), [try out changes](#drafts), [attach files](#files-that-travel-with-your-documents).
+[categories with totals](#categories-and-totals), also
+[across tenants](#across-tenants), [join documents](#documents-that-belong-together),
+[the history of a document](#history), [try out changes](#drafts), [attach files](#files-that-travel-with-your-documents),
+[where the data is, and in which format](#your-data-on-the-device), [another password](#the-password).
 
 ### Which documents
 
@@ -166,7 +168,8 @@ val open = db.query<Item>(field("open") eq true, listOf(Sort.relevance), text = 
 
 ### Categories and totals
 
-A view sorts documents below categories and adds up. It shows a page at a time, also of a million documents. `toggled` has the categories
+A view sorts documents below categories and adds up: those of one database, of [several](#across-databases-and-after-a-change), or even
+of [several tenants](#across-tenants). It shows a page at a time, also of a million documents. `toggled` has the categories
 somebody opened.
 
 ```kotlin
@@ -178,6 +181,225 @@ val byCountry = Json.decodeFromString<JsonObject>("""{ "columns": [
 val closed = people.view(byCountry)                                         // France, Spain, with totals["age"]
 val open = people.view(byCountry, ViewPage(toggled = setOf(closed.rows[1].entry)))
 ```
+
+#### What is in a row
+
+A page has rows in the order of the screen. Each is a category or a document:
+
+| | Category | Document |
+|---|---|---|
+| `isCategory` | true | false |
+| `value` | what it is called; none for documents without one | |
+| `values` | its value and the totals, by the name of the column: sums, or averages with `totalMode: average` | the value of each column, by its name |
+| `totals` | sums of everything below it, open or not | |
+| `isOpen`, `children`, `descendants` | whether it is open, what is directly below it, everything below it | |
+| `level` | 0 at the top, for the indent | the same |
+| `place` | such as `2.1`: the first below the second | the same |
+| `id`, `origin` | for `toggled`, as `entry` | the id of the document and its database |
+
+```kotlin
+val page = people.view(byCountry, ViewPage(openLevels = 1))
+for (row in page.rows) {
+    val indent = "  ".repeat(row.level)
+    if (row.isCategory) {
+        println("$indent ${if (row.isOpen) "v" else ">"} ${row.value?.jsonPrimitive?.content ?: "(none)"} ${row.children} ${row.totals["age"]}")
+    } else {
+        println("$indent ${row.values["name"]?.jsonPrimitive?.content} ${row.values["age"]?.jsonPrimitive?.intOrNull}")
+    }
+}
+```
+
+A date is a text such as `2026-01-31T00:00:00.000Z`. A field with several values files the document below each of them, so its `id` can
+come more than once, while `place` cannot.
+
+#### Open, close, and the next page
+
+Keep the `entry` of each category that somebody opens in a set, and give it as `toggled`. Categories keep theirs when other documents
+come and go. `allOpen` turns it around: everything is open but those in the set. `openLevels: 1` opens the first level, whatever is in it.
+
+```kotlin
+var toggled = setOf<EntryId>()
+fun tap(row: ViewRow) { toggled = if (row.entry in toggled) toggled - row.entry else toggled + row.entry }
+
+val first = people.view(byCountry, ViewPage(toggled = toggled, count = 100))
+val second = first.next?.let { people.view(byCountry, ViewPage(toggled = toggled, after = it, count = 100)) }
+```
+
+A page has at most 1,000 rows. `next` is a place, so rows can move over the edge of a page if something changes between two calls. For a
+list on the screen it is easier to observe one page and make its `count` larger as somebody scrolls.
+
+#### Find a category, a key, a part
+
+These choose among what is directly below `category`, or at the top: categories by their value, documents by the first sorted column.
+Texts compare without case and accents.
+
+```kotlin
+val spain = people.view(byCountry, ViewPage(category = "Spain"))                                   // only what is below Spain
+val row = people.view(byCountry, ViewPage(key = JsonPrimitive("Spain"))).rows.firstOrNull()        // the category, with its totals
+val ada = people.view(byCountry, ViewPage(category = "Spain", key = JsonPrimitive("Ada"))).rows
+val a = people.view(byCountry, ViewPage(category = "Spain", startsWith = "A")).rows
+val part = people.view(byCountry, ViewPage(allOpen = true, from = JsonPrimitive("F"), to = JsonPrimitive("J"))).rows
+```
+
+- Several category columns, or a value such as `Spain\Madrid`, make categories inside of others. `category` takes the whole way:
+  `Spain\Madrid`. Numbers and dates are written as text there.
+- Keys have the type of the column: a number for numbers, the text above for dates. A range has both ends in it, and one of them can be
+  left out. Text that only starts like the end is behind it: a range to `J` leaves out `Japan`.
+- If there is no such category or key, there are no rows, and no error. So a list on the screen may wait for one.
+- Pages, open categories and `observeView` work in a part as in the whole view.
+
+#### Only some documents
+
+`ids` shows these documents and the categories they are in, in the order of the view: what a search found, or what somebody marked.
+Finding them does not read the rest of the view.
+
+```kotlin
+val found = people.search("tea", 200).map { it.docId }
+val page = people.view(byCountry, ViewPage(allOpen = true, ids = found))
+```
+
+Totals and `children` of the categories stay those of the whole view. If they should follow, put a `filter` or `text` into the design;
+that makes a view of its own, so it is for conditions that stay and not for every list of ids.
+
+#### Step by step through a view
+
+`view` gives a page. A navigator goes through the view and remembers its place, what is open and what is selected: for the keys of a
+keyboard, "previous" and "next" in an open document, reports, exports, or a selection over many pages.
+
+```kotlin
+people.navigate(byCountry).use { nav ->
+    nav.first()                                             // France
+    nav.next()                                              // the next row that somebody would see: Spain, as France is closed
+    nav.firstChild()                                        // into Spain, although it is closed
+    nav.nextSibling()                                       // on the same level
+    val row = nav.parent()
+    if (nav.next() == null) println("the end, still at ${row?.place}")
+
+    nav.expandAll()
+    nav.rows(backwards = true).collect { println(it.place) }   // from the last row up
+    val more = nav.read(20)                                 // the next 20 from where it is
+}
+```
+
+Each step answers with the row it is at then, or with nothing if there is none. All that there is:
+
+|  |  |
+| --- | --- |
+| Rows that are open, up and down | `first`, `last`, `next`, `previous`, `read`, `rows` |
+| By the tree, open or not | `parent`, `firstChild`, `lastChild`, `nextSibling`, `previousSibling` |
+| To a `place`, or only look | `goTo`; `current`, `rowAt` |
+| Without moving | `category`, `children`, `categories`, `documents`, `root` |
+| Of documents: everywhere it is, in order, ids | `rowsOf`, `sorted`, `documentIds`, `origins` |
+| What is open | `expand`, `collapse`, `expandAll`, `collapseAll`, `expandLevels`, `expansion`, `setExpansion` |
+| What is selected | `select`, `deselect`, `selectAll`, `deselectAll`, `selection`, `setSelection`, `nextSelected`, `previousSelected` |
+
+`navigate` can be told to see less: `category` for what is below one, `only` for categories or for documents, `ids` for some documents
+with their categories. For any other condition, put a `filter` into the design.
+
+**Look up.** `path` is the way to a category, with a value for each level. Categories and documents are found by key, range or beginning,
+as [above](#find-a-category-a-key-a-part), and only these rows are read:
+
+```kotlin
+val spain = nav.category("Spain")
+if (spain != null) {
+    val all = nav.children(spain)
+    val a = nav.documents(spain, startsWith = "A")
+    println("${spain.path} ${all.size} ${a.firstOrNull()?.values}")
+}
+val some = nav.categories(from = "F", to = "J")
+val ids = nav.documentIds("people")                         // of all documents in the view
+```
+
+**Select.** What is selected stays so, whether it is open or not. "All but these three" is as small as "these three":
+
+```kotlin
+nav.current()?.let { nav.select(it.entry, withCategories = true) }
+nav.rows(selectedOnly = true).collect { if (!it.isCategory) println(it.id) }
+val selection = nav.selection()                             // serializable: keep it, and give it to setSelection
+println("${selection.all} ${selection.others.size}")
+```
+
+**After a change** the navigator is the one thing that has an `update`: it shows new data when you say so, and stays at its row, even if
+others came before it. If that row is gone, the next step goes on from there. `observeView` or `observe` tells you when it is time.
+
+```kotlin
+val changed = nav.update()
+println("${changed.added} ${changed.removed} ${nav.current()?.place}")
+```
+
+**Several categories as one list.** `merge` puts the documents of some categories together, sorted by the columns as if they were in one.
+A document that is in more than one of them comes once:
+
+```kotlin
+people.merge(byCountry, listOf(listOf("Spain"), listOf("France"))).use { both ->
+    val top = both.page(count = 50)
+    val rest = both.page(after = top.next, count = 50)
+    println("${rest.rows.size} of ${both.count()}")
+}
+```
+
+All of this also works across databases and tenants, which come next.
+
+#### Across databases, and after a change
+
+`sources` names the databases, each with a `filter` of its own if need be. Without it, it is the database you ask. `origin` of a
+row says which one it comes from.
+
+```kotlin
+val sales = Json.decodeFromString<JsonObject>("""{
+    "columns": [
+        { "name": "customer", "isCategory": true, "sorting": "ascending" },
+        { "name": "date", "sorting": "descending" },
+        { "name": "total", "totalMode": "sum" }
+    ],
+    "sources": [{ "db": "orders" }, { "db": "offers", "filter": "v.eq(v.field('state'), 'open')" }]
+}""")
+val page = team["orders"].view(sales, ViewPage(allOpen = true))
+val row = page.rows.first { !it.isCategory }
+val document = team[row.origin].document<JsonObject>(row.id)
+
+team["offers"].create(fieldsOf("customer" to "Acme", "state" to "open", "total" to 90))
+val now = team["orders"].view(sales, ViewPage(allOpen = true))                             // has the new offer
+```
+
+**`view` needs no call to update it** (only a [navigator](#step-by-step-through-a-view) does). Every `view` first looks what changed in its databases since the last time, reads only these
+documents, and then gives you the page. Who made the change does not matter: this app, a sync, or another device. The first call with a
+new design reads all documents once. If nobody looks at a view, it costs nothing.
+
+If the list is on the screen, let it follow by itself, as in the next section; that works for changes in any of the `sources`.
+
+#### Across tenants
+
+A source can also be in another tenant, such as another company of a group or a project with partners: one list with common categories
+and totals, although each tenant has its own members, keys and server. No server puts it together, because none could read it. It happens
+here, on a device whose user is in all of them.
+
+Open the tenants in your app, and name them by their `id`. `origin` is a name of your choice for the rows:
+
+```kotlin
+val north = Tenant.open(northDirectory, password)
+val south = Tenant.open(southDirectory, password)
+val turnover = Json.decodeFromString<JsonObject>("""{
+    "columns": [
+        { "name": "customer", "isCategory": true, "sorting": "ascending" },
+        { "name": "total", "totalMode": "sum" }
+    ],
+    "sources": [
+        { "db": "orders", "origin": "north" },
+        { "db": "orders", "tenant": "${south.id}", "origin": "south" }
+    ]
+}""")
+for (row in north["orders"].view(turnover, ViewPage(allOpen = true)).rows.filter { !it.isCategory }) {
+    val from = if (row.origin == "south") south else north
+    println("${row.origin} ${from["orders"].document<JsonObject>(row.id)}")
+}
+```
+
+- It is up to date like any view, and `observeView` follows changes in all of the tenants. Each of them syncs by itself.
+- Without `origin` it is `<id of the tenant>/<database>` for another tenant.
+- If one of the tenants is not open, `view` says so with an error, and does not show a part as if it were everything.
+- The index of the view is on the device with the data of the tenant that you ask, encrypted with its keys. It also has the columns
+  of rows from the others. No other tenant and no server gets them.
 
 ### Lists that follow
 
@@ -370,3 +592,82 @@ trips.appendToFile(trip, id, flowOf(points.encodeToByteArray()))
 ```
 
 Each `append` is a change of the document, so collect a few seconds of it and not every line.
+
+## Your data on the device
+
+In short: SQLite files with SQLCipher, in a directory of your choice, with keys that the password opens.
+
+### Where it is
+
+Everything of a tenant is in the directory that you name in `create`, `open` or `askToJoin`, and nowhere else. MindooDB has no place of its
+own. Take one that belongs to your app and that the system does not clean up:
+`filesDir`, which is `/data/data/<package>/files`. Not `cacheDir`, which the system empties, and not external storage.
+
+```text
+team/
+  account.json            the person's name and private keys, the address of the server
+  keys.bag                the keys with which documents are encrypted
+  data/<database>/
+    docs/store.db         the documents, as a chain of changes
+    attachments/store.db  files, in pieces; large ones beside it in blobs/
+    *.cache               made from the documents: rows for queries, words, history
+  data/views.cache        rows of views
+```
+
+A few smaller files come and go. A `.cache` can always be made again from the store.
+
+### In which format
+
+The files are [SQLite](https://sqlite.org), and encrypted with [SQLCipher](https://www.zetetic.net/sqlcipher/) (format 4, AES with 256
+bits). Both are in the library; your app needs neither. What is in them is encrypted a second time: each document and file with AES-256-GCM
+and a key of the tenant, as it goes to the server and to other people. So the server never gets a document it could read.
+
+| File | Encrypted with |
+|---|---|
+| private keys in `account.json`, `keys.bag` | a key made from the password (PBKDF2 with SHA-256, 310,000 rounds, then AES-256-GCM) |
+| `store.db`, `*.cache` | SQLCipher, with a key made from the person's private signing key on this device (HKDF) |
+| `documents.cache` | plain SQLite, but each value in it with AES-256-GCM and a key made in the same way |
+| documents and files in a store | the keys in `keys.bag` |
+
+So the password opens the private keys, and these open everything else. Every device of a person has a signing key of its own, therefore
+the files of one device are of no use on another.
+
+Without the password somebody with the files still sees: the names of the databases, how large they are, ids of documents, the person's
+name and the address of the server.
+
+Leave the files to MindooDB. Another program that writes to them would break the chain of signed changes, and their layout may change with
+a version.
+
+`create` and `askToJoin` can also keep the store without SQLCipher (`storage`, *plain* or *files*), so that MindooDB for Node.js can open it
+too. Documents and files are encrypted then as well, but their ids, times and authors can be read.
+
+### The password
+
+```kotlin
+team.changePassword(old, another)
+```
+
+This takes a moment, however much data there is, because only `account.json` and `keys.bag` are written again. The tenant stays open. If the
+app is ended in the middle of it, either the old or the new password is right, never neither.
+
+- **It is only for this device.** Each device has its own password; the others and the server do not learn of the change.
+- **It protects from now on.** The keys behind the password stay the same. Who has a copy of the files from before and the old password can
+  still open that copy. It does not lock out a lost device either; an administrator has to revoke that device, which this SDK cannot do yet.
+- **Nobody can reset it.** Without the password the data on this device is lost. If others have the tenant too, delete the directory and
+  join again; another device of the same person must [approve this one](#a-second-device-of-your-own). If this was the only device,
+  everything is lost, also what is on a server, because nobody else has the keys.
+- **When your app makes the password itself**, save the new one next to the old one first, then change it, then delete the old one. After a
+  crash try both.
+- **If you want people to type one**, ask for it at the start and give it to `open`, which fails if it is wrong. Better still, keep a random
+  one in the keychain or keystore behind Face ID or a fingerprint.
+
+### Backups, and deleting it
+
+Android puts the files of an app into its backup, but the key in the keystore stays on the device. On a new phone the files would be there
+and could not be opened. So set `android:allowBackup="false"` in the manifest, as the example does, or leave the directory out with
+[backup rules](https://developer.android.com/identity/data/autobackup). The new phone joins as
+[another device](#a-second-device-of-your-own).
+
+What nobody synced is only here. If it matters, sync.
+
+To take a tenant off the device, close it and delete its directory.

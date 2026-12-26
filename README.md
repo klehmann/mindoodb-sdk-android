@@ -4,7 +4,7 @@ MindooDB is a database that people share: documents and files that are on the de
 through a server that cannot read them. This package has all of it for Android, with its own small library inside. No other
 program has to run on the device, and no account with anybody is needed.
 
-> **Not public yet.** This repository is private and version 0.0.1 is for trying it out. Names may still change. All rights
+> **Not public yet.** This repository is private and version 0.0.2 is for trying it out. Names may still change. All rights
 > reserved, Mindoo GmbH; there is no licence for apps that are released.
 
 ## Add it to an app
@@ -22,7 +22,7 @@ dependencyResolutionManagement { repositories { google(); mavenCentral(); maven(
 
 // app/build.gradle.kts
 plugins { id("org.jetbrains.kotlin.plugin.serialization") }
-dependencies { implementation("de.mindoo:mindoodb:0.0.1") }
+dependencies { implementation("de.mindoo:mindoodb:0.0.2") }
 ```
 
 ## First steps
@@ -55,6 +55,8 @@ cd example && ./gradlew installDebug
 
 ## Good to know
 
+- The data is in the directory you name, as SQLite with SQLCipher. The password protects the private keys, from which the keys of
+  the databases come. [Where it is, the format, another password, backups](GUIDE.md#your-data-on-the-device).
 - The library has about 18 to 30 MB for each kind of processor. In the Play Store an app bundle brings each phone only its own.
   To leave one out, set `ndk { abiFilters += "arm64-v8a" }`.
 - Everything is a suspending function or a `Flow` and does its work on other threads. Nothing blocks the screen.
