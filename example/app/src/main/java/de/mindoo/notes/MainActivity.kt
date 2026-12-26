@@ -79,7 +79,7 @@ private fun Waiting(store: NoteStore, code: String) {
     LaunchedEffect(code) {
         while (true) {
             store.enter()
-            delay(2000)
+            delay(15_000)
         }
     }
     Centered {
