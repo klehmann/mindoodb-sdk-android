@@ -4,7 +4,7 @@ MindooDB is a database that people share: documents and files that are on the de
 through a server that cannot read them. This package has all of it for Android, with its own small library inside. No other
 program has to run on the device, and no account with anybody is needed.
 
-> **Early version.** Version 0.0.5 is for trying it out. Names may still change.
+> **Early version.** Version 0.0.6 is for trying it out. Names may still change.
 
 MindooDB has the [Apache License 2.0](LICENSE): apps with it can be sold, and need not be open. `THIRD-PARTY.txt` has the licences of what is
 built in, such as SQLCipher. Apps have to show these to people, usually on a page "Licences".
@@ -24,7 +24,7 @@ dependencyResolutionManagement { repositories { google(); mavenCentral(); maven(
 
 // app/build.gradle.kts
 plugins { id("org.jetbrains.kotlin.plugin.serialization") }
-dependencies { implementation("de.mindoo:mindoodb:0.0.5") }
+dependencies { implementation("de.mindoo:mindoodb:0.0.6") }
 ```
 
 ## First steps
