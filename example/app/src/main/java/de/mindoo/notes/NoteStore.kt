@@ -105,14 +105,14 @@ class NoteStore(app: Application) : AndroidViewModel(app) {
         list = with { it[DB].observe<Note>(found, order).collect { rows -> notes = rows } }
     }
     fun add(title: String) = with { it[DB].create(Note(title, author = prefs.getString("author", "")!!)) }
-    fun toggle(note: Doc<Note>) = with { it[DB].update(note.docId, fieldsOf("done" to !note.fields.done)) }
-    fun delete(note: Doc<Note>) = with { it[DB].delete(note.docId) }
+    fun toggle(note: Doc<Note>) = with { it[DB].update(note.id, fieldsOf("done" to !note.fields.done)) }
+    fun delete(note: Doc<Note>) = with { it[DB].delete(note.id) }
     private fun checkDevices() = with {
         unapproved = if (it.isApproved()) null else it.deviceCode
         devices = it.waitingDevices()
     }
     fun decide(device: OwnDevice, approve: Boolean) = with {
-        it.decide(device, approve)
+        it.decideDevice(device, approve)
         checkDevices()
     }
     fun pause() = with { it.pause() }
@@ -139,7 +139,7 @@ class NoteStore(app: Application) : AndroidViewModel(app) {
     private suspend fun syncNearby(t: Tenant) {
         status = "Not synced"
         for (device in t.devices().filter { it.isNearby }) try {
-            t.sync(DB, device = device)
+            t.syncWith(device, DB)
             status = "Synced with ${device.label}"
         } catch (e: MindooException) {
             android.util.Log.i("notes", "sync with ${device.label}", e)

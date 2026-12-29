@@ -4,7 +4,7 @@ MindooDB is a database that people share: documents and files that are on the de
 through a server that cannot read them. This package has all of it for Android, with its own small library inside. No other
 program has to run on the device, and no account with anybody is needed.
 
-> **Early version.** Version 0.0.6 is for trying it out. Names may still change.
+> **Early version.** Version 0.0.7 is for trying it out. Names may still change.
 
 MindooDB has the [Apache License 2.0](LICENSE): apps with it can be sold, and need not be open. `THIRD-PARTY.txt` has the licences of what is
 built in, such as SQLCipher. Apps have to show these to people, usually on a page "Licences".
@@ -24,7 +24,7 @@ dependencyResolutionManagement { repositories { google(); mavenCentral(); maven(
 
 // app/build.gradle.kts
 plugins { id("org.jetbrains.kotlin.plugin.serialization") }
-dependencies { implementation("de.mindoo:mindoodb:0.0.6") }
+dependencies { implementation("de.mindoo:mindoodb:0.0.7") }
 ```
 
 ## First steps
@@ -55,11 +55,19 @@ the same person. The password is protected by the keystore. Open the directory i
 cd example && ./gradlew installDebug
 ```
 
+## When an app crashes
+
+An error inside of the library names its place in the source and comes to the app as an exception. Something worse, such as too little memory, ends the
+app, and the report of Android has only addresses of this library. The files that turn them into functions and lines are
+`mindoodb-android-0.0.7-native-debug-symbols.zip` at the [release](https://github.com/klehmann/mindoodb-sdk-android/releases/tag/0.0.7): upload it for the version of your app in
+the Play Console (App bundle explorer › Downloads › Native debug symbols), or ask for
+one address: `llvm-symbolizer --obj=arm64-v8a/libmindoodb_ffi.so 0x11c520c`, a tool of the NDK.
+
 ## Good to know
 
 - The data is in the directory you name, as SQLite with SQLCipher. The password protects the private keys, from which the keys of
   the databases come. [Where it is, the format, another password, backups](GUIDE.md#your-data-on-the-device).
-- The library has about 19 to 32 MB for each kind of processor. In the Play Store an app bundle brings each phone only its own.
+- The library has about 19 to 33 MB for each kind of processor. In the Play Store an app bundle brings each phone only its own.
   To leave one out, set `ndk { abiFilters += "arm64-v8a" }`.
 - Everything is a suspending function or a `Flow` and does its work on other threads. Nothing blocks the screen.
 - What R8 must keep is in the package, so there is nothing to add for a small app.
