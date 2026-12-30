@@ -4,7 +4,7 @@ MindooDB is a database that people share: documents and files that are on the de
 through a server that cannot read them. This package has all of it for Android, with its own small library inside. No other
 program has to run on the device, and no account with anybody is needed.
 
-> **Early version.** Version 0.0.7 is for trying it out. Names may still change.
+> **Early version.** Version 0.0.8 is for trying it out. Names may still change.
 
 MindooDB has the [Apache License 2.0](LICENSE): apps with it can be sold, and need not be open. `THIRD-PARTY.txt` has the licences of what is
 built in, such as SQLCipher. Apps have to show these to people, usually on a page "Licences".
@@ -24,7 +24,7 @@ dependencyResolutionManagement { repositories { google(); mavenCentral(); maven(
 
 // app/build.gradle.kts
 plugins { id("org.jetbrains.kotlin.plugin.serialization") }
-dependencies { implementation("de.mindoo:mindoodb:0.0.7") }
+dependencies { implementation("de.mindoo:mindoodb:0.0.8") }
 ```
 
 ## First steps
@@ -44,7 +44,7 @@ list.create(Item("Milk"))
 list.observe<Item>(sortBy = listOf(Sort.ascending("title"))).collect { println(it.size) }   // now and after every change
 ```
 
-**[The guide](GUIDE.md)** goes on from here: a list in Compose, a second person, sync, search, views, files, drafts.
+**[The guide](GUIDE.md)** goes on from here: a list in Compose, a second person, sync, search, views, files, drafts, history, agents.
 
 ## The example
 
@@ -59,7 +59,7 @@ cd example && ./gradlew installDebug
 
 An error inside of the library names its place in the source and comes to the app as an exception. Something worse, such as too little memory, ends the
 app, and the report of Android has only addresses of this library. The files that turn them into functions and lines are
-`mindoodb-android-0.0.7-native-debug-symbols.zip` at the [release](https://github.com/klehmann/mindoodb-sdk-android/releases/tag/0.0.7): upload it for the version of your app in
+`mindoodb-android-0.0.8-native-debug-symbols.zip` at the [release](https://github.com/klehmann/mindoodb-sdk-android/releases/tag/0.0.8): upload it for the version of your app in
 the Play Console (App bundle explorer › Downloads › Native debug symbols), or ask for
 one address: `llvm-symbolizer --obj=arm64-v8a/libmindoodb_ffi.so 0x11c520c`, a tool of the NDK.
 
