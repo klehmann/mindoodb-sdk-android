@@ -49,11 +49,11 @@
         {
           "name": "mindoodb-0.0.8.aar",
           "url": "mindoodb-0.0.8.aar",
-          "size": 39825521,
-          "sha512": "bcf7a9f1bf741d933bf43ce5f102a1437cee10ff105cb0c1c938696557d26d05050153a2cdf93d0c9406a18f26ba67d98ce9cf1099aa96ed87b610d1e9b4b3a3",
-          "sha256": "f30f617c656052c87be1e9eee031bd845997d94eb47a538e8e4fe0bafcb62511",
-          "sha1": "2ff40e60461924ff63bea95a939cd345c4267516",
-          "md5": "5e48c18b0d32a320dfca8dd4daa5c6f4"
+          "size": 40072293,
+          "sha512": "d525fb401c2f26e50a9403d9ef3314ca8051994d5c684e128299941b22c168c505142dc54a5215c1a9f70ed2824f8a4138286e0ca00a9da42e7b39953633e371",
+          "sha256": "46f8d64d123cdf6170489af043a56870d58957c05cfe44110841ba47fa6fea76",
+          "sha1": "919bfcbe1d8308c8e72309933ce416692a090453",
+          "md5": "941b3f01e5d86a5adf146836547c7782"
         }
       ]
     },
@@ -112,11 +112,11 @@
         {
           "name": "mindoodb-0.0.8.aar",
           "url": "mindoodb-0.0.8.aar",
-          "size": 39825521,
-          "sha512": "bcf7a9f1bf741d933bf43ce5f102a1437cee10ff105cb0c1c938696557d26d05050153a2cdf93d0c9406a18f26ba67d98ce9cf1099aa96ed87b610d1e9b4b3a3",
-          "sha256": "f30f617c656052c87be1e9eee031bd845997d94eb47a538e8e4fe0bafcb62511",
-          "sha1": "2ff40e60461924ff63bea95a939cd345c4267516",
-          "md5": "5e48c18b0d32a320dfca8dd4daa5c6f4"
+          "size": 40072293,
+          "sha512": "d525fb401c2f26e50a9403d9ef3314ca8051994d5c684e128299941b22c168c505142dc54a5215c1a9f70ed2824f8a4138286e0ca00a9da42e7b39953633e371",
+          "sha256": "46f8d64d123cdf6170489af043a56870d58957c05cfe44110841ba47fa6fea76",
+          "sha1": "919bfcbe1d8308c8e72309933ce416692a090453",
+          "md5": "941b3f01e5d86a5adf146836547c7782"
         }
       ]
     },
@@ -132,11 +132,11 @@
         {
           "name": "mindoodb-0.0.8-sources.jar",
           "url": "mindoodb-0.0.8-sources.jar",
-          "size": 72512,
-          "sha512": "5d9a53db9814516b8432559e1b74c187bff758f47c9c159d357db26b8687c247a4a8113525c6e7e10419ed9ef59535f77c857534571e743d90e33f8e0eeeb38d",
-          "sha256": "ea358786e6ff98bc8e0c7e5a79a3c574f3523e1ecb67c31d80953b1b66be2c39",
-          "sha1": "3f580f733bc625ec9a70632d6a9459dda4bcd35b",
-          "md5": "a7ae4f0412696fdb971e37a74b5af9ec"
+          "size": 77823,
+          "sha512": "5618d93717abca28ce6ba1c9c7470848d66aa98b1b8ab0e04a2fac5ffac303fb34b76edca13bbf11de1d48a530024937ccdc4e612e9986b5fc5b4bdd5f58389d",
+          "sha256": "852997e7bb888bfc592fceb8d2b0dba32f794d43453bee3e721b591d5d7db41e",
+          "sha1": "18a228a7d4abc2591be2bd7026710e5bed6f0659",
+          "md5": "13f2dc0acacdf36eddad55dbeca6f8a0"
         }
       ]
     }
